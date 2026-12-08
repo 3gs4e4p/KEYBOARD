@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PencilBox — School Stationery</title>
+
+  <style>
+    :root {
+      --ink: #172044;
+      --paper: #fff;
+      --primary: #3172f5;
+      --primary-dark: #172044;
+      --muted: #69708d;
+      --accent: #ffd76a;
+      --line: #172044;
+      --shadow: 7px 8px 0 rgba(23, 32, 68, 0.92);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Trebuchet MS", Arial, sans-serif;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button { cursor: pointer; }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+      padding: 8px 7%;
+      border-bottom: 2px solid #e0e2ea;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+    }
+
+    .navbar-brand,
+    .nav-link,
+    .cart-button {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .navbar-brand span:last-child {
+      color: var(--ink);
+    }
+
+    .navbar-brand span:last-child::first-letter {
+      color: var(--primary);
+    }
+
+    .brand-icon {
+      font-size: 1.65rem;
+    }
+
+    .navbar-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-link {
+      padding: 9px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .nav-link.active,
+    .nav-link:hover {
+      color: white;
+      background: var(--primary);
+    }
+
+    .cart-button {
+      display: none;
+    }
+
+    .page {
+      min-height: calc(100vh - 66px);
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 66px 28px;
+    }
+
+    .page-heading {
+      margin-bottom: 42px;
+      text-align: center;
+    }
+
+    .page-heading h1 {
+      margin: 0;
+      font-size: clamp(3.2rem, 6vw, 5.2rem);
+      line-height: 1;
+      letter-spacing: -0.06em;
+    }
+
+    .page-heading h1 span {
+      color: var(--primary);
+    }
+
+    .page-heading p {
+      max-width: 720px;
+      margin: 18px auto 0;
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 7px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: #fff2c7;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    .primary-button,
+    .secondary-button {
+      display: inline-block;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 20px;
+      text-align: center;
+      font-weight: 900;
+      transition: transform 0.2s;
+    }
+
+    .primary-button {
+      color: white;
+      background: var(--primary);
+      box-shadow: 0 6px 0 #1d4db3;
+    }
+
+    .secondary-button {
+      color: var(--ink);
+      background: white;
+      box-shadow: 0 6px 0 #dfe1e8;
+    }
+
+    .primary-button:hover,
+    .secondary-button:hover {
+      transform: translateY(-3px);
+    }
+
+    .card-3d {
+      --rotate-x: 0deg;
+      --rotate-y: 0deg;
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      background: white;
+      box-shadow: var(--shadow);
+      transform: perspective(900px) rotateX(var(--rotate-x)) rotateY(var(--rotate-y));
+      transition: transform 0.15s ease, box-shadow 0.2s;
+      transform-style: preserve-3d;
+    }
+
+    .card-3d:hover {
+      box-shadow: 11px 12px 0 rgba(23, 32, 68, 0.92);
+    }
+
+    .home-hero {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      gap: 50px;
+    }
+
+    .home-hero h1 {
+      max-width: 650px;
+      margin: 18px 0;
+      font-size: clamp(3rem, 6vw, 5.2rem);
+      line-height: 1;
+      letter-spacing: -0.055em;
+    }
+
+    .home-hero h1 span { color: var(--primary); }
+
+    .home-hero p {
+      max-width: 560px;
+      color: var(--muted);
+      font-size: 1.12rem;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .hero-art {
+      position: relative;
+      min-height: 370px;
+      display: grid;
+      place-items: center;
+      perspective: 900px;
+    }
+
+    .hero-box {
+      display: grid;
+      width: 270px;
+      height: 290px;
+      place-items: center;
+      border: 4px solid var(--ink);
+      border-radius: 35px;
+      background: linear-gradient(145deg, #ffb1cb, #7658f5);
+      box-shadow: 18px 20px 0 var(--ink);
+      font-size: 7rem;
+      transform: rotateY(-12deg) rotateX(7deg);
+      animation: floatBox 4s ease-in-out infinite;
+    }
+
+    .hero-floating {
+      position: absolute;
+      z-index: 2;
+      display: grid;
+      width: 68px;
+      height: 68px;
+      place-items: center;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      background: #ffd76a;
+      box-shadow: 5px 6px 0 var(--ink);
+      font-size: 2rem;
+    }
+
+    .hero-floating.one { top: 12px; left: 5px; }
+    .hero-floating.two { right: 5px; bottom: 25px; background: #78dfc1; }
+    .hero-floating.three { right: 25px; top: 35px; background: white; }
+
+    .popular-section {
+      margin-top: 45px;
+    }
+
+    .popular-section h2 {
+      font-size: 2.2rem;
+      letter-spacing: -0.04em;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+    }
+
+    .product-card {
+      padding: 18px;
+      text-align: center;
+    }
+
+    .product-art {
+      display: grid;
+      height: 155px;
+      margin-bottom: 16px;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--art-bg, #f3efff);
+      font-size: 4.7rem;
+    }
+
+    .product-card h3 {
+      margin: 0 0 7px;
+      font-size: 1.08rem;
+    }
+
+    .product-card p {
+      min-height: 38px;
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .product-price {
+      color: var(--primary);
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    /* Bulk Order */
+    .discount-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-bottom: 44px;
+    }
+
+    .discount-card,
+    .feature-card {
+      min-height: 150px;
+      padding: 28px 20px;
+      text-align: center;
+    }
+
+    .discount-card strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--primary);
+      font-size: 2.15rem;
+      line-height: 1;
+    }
+
+    .discount-card h3 {
+      margin: 8px 0;
+      font-size: 1.1rem;
+    }
+
+    .discount-card p,
+    .feature-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+    }
+
+    .feature-card {
+      min-height: 175px;
+      text-align: left;
+    }
+
+    .feature-icon {
+      display: block;
+      margin-bottom: 15px;
+      font-size: 2.2rem;
+    }
+
+    .feature-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+    }
+
+    /* Contact */
+    .contact-grid,
+    .contact-bottom-grid {
+      display: grid;
+      gap: 22px;
+    }
+
+    .contact-grid {
+      grid-template-columns: repeat(4, 1fr);
+      margin-bottom: 44px;
+    }
+
+    .contact-bottom-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .contact-card,
+    .delivery-card,
+    .message-card {
+      padding: 24px;
+    }
+
+    .contact-card {
+      min-height: 175px;
+      text-align: center;
+    }
+
+    .contact-icon {
+      display: block;
+      margin-bottom: 12px;
+      font-size: 2.1rem;
+    }
+
+    .contact-card h3 {
+      margin: 0 0 8px;
+    }
+
+    .contact-card a {
+      color: var(--primary);
+      font-size: 1.08rem;
+      font-weight: 900;
+    }
+
+    .contact-card p,
+    .delivery-card p,
+    .message-card p {
+      color: var(--muted);
+    }
+
+    .delivery-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 13px;
+      padding-bottom: 9px;
+      border-bottom: 2px dotted var(--ink);
+      font-weight: 700;
+    }
+
+    .message-card form {
+      display: grid;
+      gap: 13px;
+    }
+
+    .message-card input,
+    .message-card textarea,
+    .form-grid input,
+    .form-grid textarea {
+      width: 100%;
+      padding: 13px;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .message-card textarea,
+    .form-grid textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    /* About */
+    .about-copy {
+      max-width: 760px;
+      margin: 0 auto 46px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1.7;
+    }
+
+    .stats-grid,
+    .about-feature-grid {
+      display: grid;
+      gap: 22px;
+    }
+
+    .stats-grid {
+      grid-template-columns: repeat(4, 1fr);
+      margin-bottom: 44px;
+    }
+
+    .stat-card {
+      padding: 24px 12px;
+      text-align: center;
+    }
+
+    .stat-card strong {
+      display: block;
+      color: var(--primary);
+      font-size: 2rem;
+    }
+
+    .stat-card span {
+      color: var(--muted);
+    }
+
+    .about-feature-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .about-feature {
+      padding: 25px;
+    }
+
+    .about-feature h3 {
+      margin: 8px 0;
+    }
+
+    .about-feature p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    /* Order */
+    .order-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+
+    .panel {
+      padding: 25px;
+    }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 9px 0;
+      padding: 12px;
+      border: 1px solid #e6e8ef;
+      border-radius: 13px;
+      cursor: pointer;
+    }
+
+    .order-item input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .order-total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 18px;
+      padding-top: 15px;
+      border-top: 2px solid var(--ink);
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 13px;
+    }
+
+    .form-grid label {
+      font-weight: 800;
+    }
+
+    .success-message {
+      margin-bottom: 20px;
+      padding: 16px;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      background: #dff8ef;
+      text-align: center;
+      font-weight: 900;
+    }
+
+    /* Team */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .team-card {
+      padding: 28px 18px;
+      text-align: center;
+    }
+
+    .avatar {
+      display: grid;
+      width: 95px;
+      height: 95px;
+      margin: 0 auto 15px;
+      place-items: center;
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      background: var(--avatar-bg);
+      box-shadow: 5px 6px 0 var(--ink);
+      font-size: 2.8rem;
+      font-weight: 900;
+    }
+
+    .team-card h2 {
+      margin: 0 0 6px;
+    }
+
+    .team-card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 850px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .faq-item {
+      padding: 20px 24px;
+    }
+
+    .faq-item h3 {
+      margin: 0 0 8px;
+    }
+
+    .faq-item p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .hidden { display: none; }
+
+    footer {
+      padding: 24px;
+      color: white;
+      background: var(--ink);
+      text-align: center;
+    }
+
+    @keyframes floatBox {
+      0%, 100% { transform: rotateY(-12deg) rotateX(7deg) translateY(0); }
+      50% { transform: rotateY(-12deg) rotateX(7deg) translateY(-12px); }
+    }
+
+    @media (max-width: 900px) {
+      .navbar {
+        height: auto;
+        min-height: 66px;
+        flex-wrap: wrap;
+      }
+
+      .navbar-links {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding: 5px 0;
+      }
+
+      .product-grid,
+      .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .contact-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .discount-grid,
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 650px) {
+      .navbar {
+        padding: 10px 4%;
+      }
+
+      .nav-link {
+        padding: 8px 7px;
+        font-size: 0.78rem;
+      }
+
+      .page {
+        padding: 48px 6%;
+      }
+
+      .home-hero {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        text-align: center;
+      }
+
+      .home-hero p {
+        margin-inline: auto;
+      }
+
+      .hero-actions {
+        justify-content: center;
+      }
+
+      .hero-art {
+        min-height: 330px;
+      }
+
+      .hero-box {
+        width: 220px;
+        height: 245px;
+        font-size: 6rem;
+      }
+
+      .product-grid,
+      .discount-grid,
+      .feature-grid,
+      .contact-grid,
+      .contact-bottom-grid,
+      .stats-grid,
+      .about-feature-grid,
+      .order-layout,
+      .team-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .team-grid {
+        max-width: 330px;
+      }
+
+      .product-card {
+        padding: 12px;
+      }
+
+      .product-art {
+        height: 125px;
+        font-size: 3.8rem;
+      }
+
+      .page-heading h1 {
+        font-size: 2.7rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="navbar">
+    <button class="navbar-brand" data-page="home">
+      <span class="brand-icon">✏️</span>
+      <span>PencilBox</span>
+    </button>
+
+    <nav class="navbar-links" aria-label="Main navigation">
+      <button class="nav-link active" data-page="home">Home</button>
+      <button class="nav-link" data-page="products">Products</button>
+      <button class="nav-link" data-page="offers">Offers</button>
+      <button class="nav-link" data-page="bulk-order">Bulk Order</button>
+      <button class="nav-link" data-page="order">Order</button>
+      <button class="nav-link" data-page="about">About</button>
+      <button class="nav-link" data-page="team">Team</button>
+      <button class="nav-link" data-page="faq">FAQ</button>
+      <button class="nav-link" data-page="contact">Contact</button>
+    </nav>
+
+    <button class="cart-button" data-page="order">Cart</button>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section class="page" id="home-page">
+      <div class="home-hero">
+        <div>
+          <span class="badge">🎒 Back to School Sale</span>
+          <h1>School ki har cheez, <span>ek jagah.</span></h1>
+          <p>Bags, notebooks, books, compass boxes aur pouches — achhi quality, sahi daam aur ghar tak delivery.</p>
+
+          <div class="hero-actions">
+            <button class="primary-button" data-page="order">Abhi Order Karein</button>
+            <button class="secondary-button" data-page="products">Products Dekhein</button>
+          </div>
+        </div>
+
+        <div class="hero-art">
+          <div class="hero-floating one">📏</div>
+          <div class="hero-floating two">🖊️</div>
+          <div class="hero-floating three">⭐</div>
+          <div class="hero-box">🎒</div>
+        </div>
+      </div>
+
+      <div class="popular-section">
+        <h2>Popular Products</h2>
+        <div class="product-grid" id="popular-products"></div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="page hidden" id="products-page">
+      <header class="page-heading">
+        <span class="badge">School Essentials</span>
+        <h1>Products</h1>
+        <p>School ke liye premium stationery aur daily-use saaman.</p>
+      </header>
+      <div class="product-grid" id="all-products"></div>
+    </section>
+
+    <!-- OFFERS -->
+    <section class="page hidden" id="offers-page">
+      <header class="page-heading">
+        <span class="badge">Special Deals</span>
+        <h1>Offers</h1>
+        <p>Students ke liye amazing stationery deals.</p>
+      </header>
+
+      <div class="product-grid">
+        <article class="card-3d product-card">
+          <div class="product-art" style="--art-bg:#fff2cf">🎒</div>
+          <h3>Back to School Combo</h3>
+          <p>Bag, notebook aur pouch ka special combo.</p>
+          <div class="product-price">₹1,799</div>
+        </article>
+
+        <article class="card-3d product-card">
+          <div class="product-art" style="--art-bg:#e4f8ef">📚</div>
+          <h3>Books + Notebook Deal</h3>
+          <p>Books aur notebooks par special discount.</p>
+          <div class="product-price">₹999</div>
+        </article>
+
+        <article class="card-3d product-card">
+          <div class="product-art" style="--art-bg:#ffe8ef">✏️</div>
+          <h3>Stationery Starter Pack</h3>
+          <p>Pencil, pouch, compass box aur colours.</p>
+          <div class="product-price">₹899</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- BULK ORDER -->
+    <section class="page hidden" id="bulk-order-page">
+      <header class="page-heading">
+        <h1>Bulk <span>Order</span>, bada discount</h1>
+        <p>School, tuition, coaching ya dukaan ke liye stationery chahiye? Quantity bata dein — hum rate card aur sample bhej denge.</p>
+      </header>
+
+      <div class="discount-grid">
+        <article class="card-3d discount-card">
+          <strong>10% off</strong>
+          <h3>10–49 sets</h3>
+          <p>Chhoti tuition ya 2–3 bacchon ka order</p>
+        </article>
+
+        <article class="card-3d discount-card">
+          <strong>15% off</strong>
+          <h3>50–199 sets</h3>
+          <p>Ek class ya poor school ki demand</p>
+        </article>
+
+        <article class="card-3d discount-card">
+          <strong>20% off</strong>
+          <h3>200+ sets</h3>
+          <p>School-level wholesale, alag rate card</p>
+        </article>
+      </div>
+
+      <div class="feature-grid">
+        <article class="card-3d feature-card">
+          <span class="feature-icon">🧾</span>
+          <h3>GST Bill</h3>
+          <p>School ke accounts ke liye proper GST bill.</p>
+        </article>
+
+        <article class="card-3d feature-card">
+          <span class="feature-icon">📦</span>
+          <h3>Free Packing</h3>
+          <p>Class-wise alag boxes, naam ke sticker ke saath.</p>
+        </article>
+
+        <article class="card-3d feature-card">
+          <span class="feature-icon">🚚</span>
+          <h3>Campus Delivery</h3>
+          <p>School ke gate tak bina extra charge.</p>
+        </article>
+
+        <article class="card-3d feature-card">
+          <span class="feature-icon">💳</span>
+          <h3>Udhaari Option</h3>
+          <p>Pehle meal, baad mein payment.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ORDER -->
+    <section class="page hidden" id="order-page">
+      <header class="page-heading">
+        <span class="badge">Almost There</span>
+        <h1>Place Your Order</h1>
+        <p>Products select karke delivery details bharein.</p>
+      </header>
+
+      <div class="success-message hidden" id="success-message">
+        Order successfully receive ho gaya! 🎉
+      </div>
+
+      <div class="order-layout">
+        <div class="card-3d panel">
+          <h2>Select Products</h2>
+          <div id="order-products"></div>
+
+          <div class="order-total">
+            <span>Total</span>
+            <span id="order-total">₹0</span>
+          </div>
+        </div>
+
+        <div class="card-3d panel">
+          <h2>Delivery Details</h2>
+
+          <form class="form-grid" id="order-form">
+            <label>
+              Naam
+              <input type="text" name="name" placeholder="Apna naam" required />
+            </label>
+
+            <label>
+              Phone
+              <input type="tel" name="phone" pattern="[0-9]{10}" placeholder="10 digit phone number" required />
+            </label>
+
+            <label>
+              Address
+              <textarea name="address" placeholder="Delivery address" required></textarea>
+            </label>
+
+            <button type="submit" class="primary-button">Confirm Order</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="page hidden" id="about-page">
+      <header class="page-heading">
+        <h1>Ek chhoti si <span>dukaan, bada dil.</span></h1>
+      </header>
+
+      <p class="about-copy">
+        PencilBox ki shuruat ek chhote se kharche se karne ki bacchon ko
+        copy, pen aur bag lene ke liye doori dukaan jaanni padti hai aur
+        daam bhi zyada milta hai. Toh humne socha — school ki har zarurat
+        ek jagah.
+      </p>
+
+      <div class="stats-grid">
+        <article class="card-3d stat-card">
+          <strong>12,000+</strong>
+          <span>Orders delivered</span>
+        </article>
+
+        <article class="card-3d stat-card">
+          <strong>350+</strong>
+          <span>Schools served</span>
+        </article>
+
+        <article class="card-3d stat-card">
+          <strong>98%</strong>
+          <span>Khush customers</span>
+        </article>
+
+        <article class="card-3d stat-card">
+          <strong>48 ghante</strong>
+          <span>Delivery speed</span>
+        </article>
+      </div>
+
+      <h2>Hum kyun alag hain</h2>
+
+      <div class="about-feature-grid">
+        <article class="card-3d about-feature">
+          <h3>🎯 Sachhi Quality</h3>
+          <p>Jo brand school ke bacchon ko chahiye, wahi stock karte hain. Sasta maal kabhi nahi.</p>
+        </article>
+
+        <article class="card-3d about-feature">
+          <h3>💰 Sahi Daam</h3>
+          <p>Dukaan se kam, online se bhi kam. Bulk order par alag discount.</p>
+        </article>
+
+        <article class="card-3d about-feature">
+          <h3>🚚 Seedha Delivery</h3>
+          <p>Ghar, school ya coaching — jahan aapko suit kare, wahan delivery.</p>
+        </article>
+
+        <article class="card-3d about-feature">
+          <h3>🤝 Insaan Se Baat</h3>
+          <p>Robot nahi, real team aapki zarurat samajhkar help karti hai.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section class="page hidden" id="team-page">
+      <header class="page-heading">
+        <span class="badge">The People Behind PencilBox</span>
+        <h1>Our Team</h1>
+      </header>
+
+      <div class="team-grid">
+        <article class="card-3d team-card">
+          <div class="avatar" style="--avatar-bg:#ffe0e9">A</div>
+          <h2>Ayush</h2>
+          <p>Creative Team</p>
+        </article>
+
+        <article class="card-3d team-card">
+          <div class="avatar" style="--avatar-bg:#fff0c8">M</div>
+          <h2>Munna</h2>
+          <p>Ideas Team</p>
+        </article>
+
+        <article class="card-3d team-card">
+          <div class="avatar" style="--avatar-bg:#dff8ef">P</div>
+          <h2>Prince.K</h2>
+          <p>Dream Team</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="page hidden" id="faq-page">
+      <header class="page-heading">
+        <span class="badge">Frequently Asked Questions</span>
+        <h1>FAQ</h1>
+      </header>
+
+      <div class="faq-list">
+        <article class="card-3d faq-item">
+          <h3>Delivery kitne din mein hogi?</h3>
+          <p>Normally order 3 se 5 working days mein deliver ho jata hai.</p>
+        </article>
+
+        <article class="card-3d faq-item">
+          <h3>Bulk order par discount milega?</h3>
+          <p>Haan, quantity ke according 10%, 15% ya 20% discount available hai.</p>
+        </article>
+
+        <article class="card-3d faq-item">
+          <h3>Order kaise place karein?</h3>
+          <p>Products select karke Order page par delivery details bharein.</p>
+        </article>
+
+        <article class="card-3d faq-item">
+          <h3>Damaged product ka kya karein?</h3>
+          <p>Delivery ke 7 din ke andar customer support se contact karein.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="page hidden" id="contact-page">
+      <header class="page-heading">
+        <h1>Humein baat karo</h1>
+      </header>
+
+      <div class="contact-grid">
+        <article class="card-3d contact-card">
+          <span class="contact-icon">📞</span>
+          <h3>Phone</h3>
+          <a href="tel:+919876543210">+91 98765 43210</a>
+          <p>Subah 9 se raat 9 tak</p>
+        </article>
+
+        <article class="card-3d contact-card">
+          <span class="contact-icon">💬</span>
+          <h3>WhatsApp</h3>
+          <a href="https://wa.me/919876543210">+91 98765 43210</a>
+          <p>Photo bhej kar bhi order</p>
+        </article>
+
+        <article class="card-3d contact-card">
+          <span class="contact-icon">✉️</span>
+          <h3>Email</h3>
+          <a href="mailto:hello@pencilbox.in">hello@pencilbox.in</a>
+          <p>24 ghante ke andar jawab</p>
+        </article>
+
+        <article class="card-3d contact-card">
+          <span class="contact-icon">🏪</span>
+          <h3>Dukaan</h3>
+          <a href="#">Stationery Road</a>
+          <p>Somvaar–Shanivaar, 10–8</p>
+        </article>
+      </div>
+
+      <div class="contact-bottom-grid">
+        <article class="card-3d delivery-card">
+          <h2>Delivery &amp; Help</h2>
+
+          <div class="delivery-row">
+            <span>Free delivery</span>
+            <span>₹999 se upar</span>
+          </div>
+
+          <div class="delivery-row">
+            <span>Normal delivery</span>
+            <span>2–4 din</span>
+          </div>
+
+          <div class="delivery-row">
+            <span>Return window</span>
+            <span>7 din</span>
+          </div>
+
+          <div class="delivery-row">
+            <span>Payment</span>
+            <span>Cash / UPI</span>
+          </div>
+        </article>
+
+        <article class="card-3d message-card">
+          <h2>Message Bhejein</h2>
+
+          <form id="contact-form">
+            <input type="text" name="name" placeholder="Aapka naam" required />
+            <input type="tel" name="phone" pattern="[0-9]{10}" placeholder="Mobile number" required />
+            <input type="email" name="email" placeholder="Email (zaroori nahi)" />
+            <textarea name="message" placeholder="Aapka message" required></textarea>
+            <button type="submit" class="primary-button">Message Bhejo</button>
+          </form>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Made with 💜 by PencilBox Team · Happy Learning
+  </footer>
+
+  <script>
+    const products = [
+      { id: 1, name: "Premium School Bag", emoji: "🎒", price: 1299, description: "Spacious and comfortable school bag.", art: "#ffe8ef" },
+      { id: 2, name: "Deluxe Compass Box", emoji: "📐", price: 399, description: "Complete geometry set for maths class.", art: "#fff2cf" },
+      { id: 3, name: "Premium Notebook Set", emoji: "📓", price: 349, description: "Set of four premium notebooks.", art: "#e4f8ef" },
+      { id: 4, name: "School Books Set", emoji: "📚", price: 899, description: "Useful book bundle for everyday studies.", art: "#e9e5ff" },
+      { id: 5, name: "Designer Pencil Pouch", emoji: "🖊️", price: 449, description: "Roomy pouch for pens and pencils.", art: "#e2f5ff" },
+      { id: 6, name: "Premium Pencil Set", emoji: "✏️", price: 199, description: "Ten smooth-writing premium pencils.", art: "#ffe5d9" },
+      { id: 7, name: "Colour Crayon Box", emoji: "🖍️", price: 299, description: "Bright crayons for creative drawing.", art: "#e2fff9" },
+      { id: 8, name: "Insulated Water Bottle", emoji: "🧴", price: 499, description: "Reusable bottle for school use.", art: "#f7e7ff" }
+    ];
+
+    const selectedProducts = new Set();
+
+    function createProductCard(product) {
+      return `
+        <article class="card-3d product-card">
+          <div class="product-art" style="--art-bg:${product.art}">
+            ${product.emoji}
+          </div>
+          <h3>${product.name}</h3>
+          <p>${product.description}</p>
+          <div class="product-price">₹${product.price}</div>
+        </article>
+      `;
+    }
+
+    function renderProducts() {
+      document.getElementById("popular-products").innerHTML =
+        products.slice(0, 4).map(createProductCard).join("");
+
+      document.getElementById("all-products").innerHTML =
+        products.map(createProductCard).join("");
+
+      document.getElementById("order-products").innerHTML =
+        products.map((product) => `
+          <label class="order-item">
+            <span>${product.emoji} <strong>${product.name}</strong></span>
+            <span>
+              ₹${product.price}
+              <input type="checkbox" data-product-id="${product.id}" />
+            </span>
+          </label>
+        `).join("");
+    }
+
+    function showPage(pageName) {
+      document.querySelectorAll("main > .page").forEach((page) => {
+        page.classList.add("hidden");
+      });
+
+      const selectedPage = document.getElementById(`${pageName}-page`);
+
+      if (selectedPage) {
+        selectedPage.classList.remove("hidden");
+      }
+
+      document.querySelectorAll(".nav-link").forEach((link) => {
+        link.classList.toggle("active", link.dataset.page === pageName);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      setupCardTilt();
+    }
+
+    function updateOrderSummary() {
+      let total = 0;
+      let count = 0;
+
+      selectedProducts.forEach((id) => {
+        const product = products.find((item) => item.id === id);
+
+        if (product) {
+          total += product.price;
+          count += 1;
+        }
+      });
+
+      document.getElementById("order-total").textContent = `₹${total}`;
+    }
+
+    function setupCardTilt() {
+      document.querySelectorAll(".card-3d").forEach((card) => {
+        if (card.dataset.tiltReady) return;
+        card.dataset.tiltReady = "true";
+
+        card.addEventListener("pointermove", (event) => {
+          const bounds = card.getBoundingClientRect();
+          const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+          const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+
+          card.style.setProperty("--rotate-y", `${x * 8}deg`);
+          card.style.setProperty("--rotate-x", `${-y * 8}deg`);
+        });
+
+        card.addEventListener("pointerleave", () => {
+          card.style.setProperty("--rotate-y", "0deg");
+          card.style.setProperty("--rotate-x", "0deg");
+        });
+      });
+    }
+
+    renderProducts();
+    setupCardTilt();
+
+    document.querySelectorAll("[data-page]").forEach((button) => {
+      button.addEventListener("click", () => {
+        showPage(button.dataset.page);
+      });
+    });
+
+    document.querySelectorAll("#order-products input").forEach((checkbox) => {
+      checkbox.addEventListener("change", () => {
+        const id = Number(checkbox.dataset.productId);
+
+        if (checkbox.checked) {
+          selectedProducts.add(id);
+        } else {
+          selectedProducts.delete(id);
+        }
+
+        updateOrderSummary();
+      });
+    });
+
+    document.getElementById("order-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (selectedProducts.size === 0) {
+        alert("Pehle kam se kam ek product select karo.");
+        return;
+      }
+
+      const name = new FormData(event.currentTarget).get("name");
+      const successMessage = document.getElementById("success-message");
+
+      successMessage.classList.remove("hidden");
+      successMessage.textContent =
+        `Shukriya ${name}! Tumhara order successfully receive ho gaya. 🎉`;
+
+      event.currentTarget.reset();
+      selectedProducts.clear();
+
+      document.querySelectorAll("#order-products input").forEach((checkbox) => {
+        checkbox.checked = false;
+      });
+
+      updateOrderSummary();
+    });
+
+    document.getElementById("contact-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      alert("Aapka message bhej diya gaya hai! 🎉");
+      event.currentTarget.reset();
+    });
+  </script>
+</body>
+</html>
